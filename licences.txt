@@ -1,0 +1,21 @@
+Cinq lettres : sources et licences
+
+Les listes de mots de ce jeu sont dérivées (filtrage, retrait des accents, croisement) des sources suivantes.
+
+Mots français
+- Lexique 3.83, Boris New et Christophe Pallier, http://www.lexique.org, licence CC BY-SA 4.0
+- Dictionnaire Hunspell français (Dicollecte / Grammalecte), via le paquet dictionary-fr, licence MPL 2.0, https://github.com/wooorm/dictionaries
+- an-array-of-french-words, licence MIT, https://github.com/words/an-array-of-french-words
+Les listes françaises dérivées sont réutilisables sous licence CC BY-SA 4.0 : https://creativecommons.org/licenses/by-sa/4.0/deed.fr
+
+Mots anglais
+- word-list, Sindre Sorhus, licence MIT, https://github.com/sindresorhus/word-list
+- wordle-words, licence MIT, https://github.com/chantastic/wordle-words
+- subtlex-word-frequencies, licence ISC, https://github.com/words/subtlex-word-frequencies
+- Dictionnaires Hunspell anglais, via dictionary-en et dictionary-en-gb, licences MIT et BSD, https://github.com/wooorm/dictionaries
+
+Filtrage
+- List of Dirty, Naughty, Obscene, and Otherwise Bad Words, licence CC BY 4.0
+
+Police
+- Rubik, The Rubik Project Authors, licence SIL Open Font License 1.1, https://openfontlicense.org
