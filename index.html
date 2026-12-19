@@ -43,7 +43,7 @@ dialog button{width:100%;height:46px;background:var(--ink);color:#141315;margin-
 .bar{display:flex;gap:8px;align-items:center;margin:4px 0}.bar span{background:var(--g);border-radius:4px;padding:1px 8px;text-align:right;min-width:26px}
 #dlg{max-height:calc(100% - 32px);overflow-y:auto;overscroll-behavior:contain}
 dialog #dx{position:sticky;top:0;float:right;width:44px;height:44px;margin:-8px -8px 0 8px;background:var(--tile);color:var(--ink);display:grid;place-items:center;z-index:1}dialog h2{line-height:28px;margin-bottom:24px}.bar{font-variant-numeric:tabular-nums}
-.trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 14px;text-align:center}.trio div{background:var(--tile);border-radius:8px;padding:10px 4px;font-size:14px;color:var(--dim)}.trio b{display:block;font-size:26px;line-height:1.15;color:var(--ink)}
+.trio{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px;text-align:center}.trio div{background:var(--tile);border-radius:8px;padding:10px 2px;font-size:14px;color:var(--dim)}.trio b{display:block;white-space:nowrap;font-size:21px;line-height:1.15;color:var(--ink)}
 summary.bs{justify-content:space-between;list-style:none;border-top:1px solid var(--key)}summary.bs::-webkit-details-marker{display:none}summary.bs::after{content:'';width:9px;height:9px;margin-right:6px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}details[open]>summary.bs::after{transform:rotate(225deg)}
 .flt{clear:both;display:flex;gap:6px;margin:14px 0}.flt button{margin:0;background:var(--tile);color:var(--dim);height:44px}.flt button[aria-pressed=true]{background:var(--ink);color:#141315}
 #hl details{border-top:1px solid var(--key)}#hl summary{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:52px;cursor:pointer;list-style:none}
@@ -90,7 +90,9 @@ function archive(g,k){if(!g||!g.rows.length||g.id)return;const l=k.slice(0,2),v=
   const h={id:g.id,l,m,v,t:m==='day'&&g.d!==dayNo()?day:Date.now(),w:g.w,rows:g.rows,h:g.hint!==null};add([h]);if(cloud)cloud.game(clean(h))}
 function statsOf(l){const b=(S.base||{})[l]||zero(),o={p:b.p,w:b.w,s:0,d:[...b.d]};let run=true;
   for(const h of S.hist){if(h.l!==l||h.end===3)continue;o.p++;if(h.end===1){o.w++;o.d[h.rows.length-1]++;if(run)o.s++}else run=false}
-  if(run)o.s+=b.s;return o}
+  if(run)o.s+=b.s;
+  let r=b.s;o.best=r; // record : de la plus ancienne à la plus récente, une partie arrêtée ne casse pas la série
+  for(let i=S.hist.length;i--;){const h=S.hist[i];if(h.l!==l||h.end===3)continue;r=h.end===1?r+1:0;if(r>o.best)o.best=r}return o}
 const dayNo=()=>{const d=new Date;return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const words=l=>S.lvl==='hard'?L[l].a:L[l].s;
 function pick(l,n){ // permutation : aucun mot ne revient avant la fin de la liste
@@ -166,7 +168,7 @@ function list(){
   $('hl').innerHTML=a.length?a.slice(0,shown).map(h=>`<details><summary><span>${when(h.t)}</span><span>${h.w.toUpperCase()}<small>${h.m==='day'?'Mot du jour':'Libre'}, ${h.v?'standard':'difficile'}${h.h?', avec indice':''}</small></span><span class="res ${h.end===1?'g':h.end===2?'r':''}">${h.end===1?h.rows.length+'/8':h.end===2?'Perdu':'Arrêtée'}</span></summary><div class="mini">${h.rows.map(q=>score(q,h.w).map((c,i)=>`<span class="${c}">${q[i].toUpperCase()}</span>`).join('')).join('')}</div></details>`).join('')+(a.length>shown?'<button class="sec" id="more">Afficher plus</button>':''):'<p>Tes parties terminées apparaîtront ici.</p>';
   if($('more'))$('more').onclick=()=>{shown+=50;list()};
   const l=flt||S.lang,st=statsOf(l),m=Math.max(1,...st.d);
-  $('hs').innerHTML=`<div class="trio"><div><b>${st.p}</b>partie${st.p>1?'s':''}</div><div><b>${st.p?Math.round(st.w/st.p*100):0} %</b>gagnées</div><div><b>${st.s}</b>d’affilée</div></div>`+st.d.map((n,i)=>`<div class="bar">${i+1}<span style="width:${n/m*90}%">${n}</span></div>`).join('');
+  $('hs').innerHTML=`<div class="trio"><div><b>${st.p}</b>partie${st.p>1?'s':''}</div><div><b>${st.p?Math.round(st.w/st.p*100):0} %</b>gagnées</div><div><b>${st.s}</b>d’affilée</div><div><b>${st.best}</b>record</div></div>`+st.d.map((n,i)=>`<div class="bar">${i+1}<span style="width:${n/m*90}%">${n}</span></div>`).join('');
   document.querySelectorAll('.flt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===flt));
   $('sv').textContent=where==='compte'?'Historique enregistré dans ton compte Claude.':where==='attente'?'Connexion à ton compte…':where==='absent'?'Compte injoignable : Brave peut effacer ces parties à la fermeture. Copie une sauvegarde.':disk?'Historique enregistré dans ce navigateur, sur cet appareil.':'Ce navigateur refuse l’enregistrement : copie une sauvegarde avant de fermer.'}
 $('hist').onclick=()=>{shown=30;flt=S.lang;
