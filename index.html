@@ -72,7 +72,7 @@ const DATA=["aahedaaliiaarghaartiabacaabaciabackabacsabaftabakaabampabandabaseab
 const cut=s=>s.match(/.{5}/g),$=i=>document.getElementById(i);
 const L={};['en','fr'].forEach((l,i)=>{const a=cut(DATA[i+2]);L[l]={a,s:a.filter(w=>new Set(w).size===5),ok:new Set([...cut(DATA[i]),...a])}});
 const T={fr:{day:'Mot du jour',free:'Parties libres',again:'Nouvelle partie',space:'Espace',short:'Il manque des lettres',bad:(w,l,o)=>o?`${w.toUpperCase()} est un mot ${l==='fr'?'anglais':'français'}, tu joues en ${l==='fr'?'français':'anglais'}`:`${w.toUpperCase()} n’est pas dans la liste`,dup:'Déjà proposé',win:n=>`Trouvé en ${n} essai${n>1?'s':''} !`,lose:w=>`Perdu, c’était ${w}`,hint:(p,c)=>`Indice : lettre ${p} = ${c}`,tip:'Touche une lettre jouée pour la colorier',close:'Fermer',st:'Statistiques',pl:(p,w,s)=>`${p} partie${p>1?'s':''}, ${w} gagnée${w>1?'s':''}, série en cours : ${s}`,
-help:`<h2>Règles</h2><p>Trouve le mot de cinq lettres en huit essais. Après chaque essai, trois compteurs s’affichent :</p><div class="ex"><span style="background:var(--g)">2</span><span style="background:var(--y);color:#1d1803">1</span><span style="background:var(--r)">2</span></div><p>Vert : bien placées. Jaune : présentes mais mal placées. Rouge : absentes. Le jeu ne dit pas lesquelles.</p><p>Touche une lettre jouée pour noter ta déduction : rouge, jaune, vert, bleu, puis rien. Le bleu sert aux lettres possibles, quand tu hésites encore. Le clavier reprend la couleur ; si une lettre en a plusieurs, l’ordre est vert, jaune, rouge, puis bleu.</p><p>En Standard, le mot secret n’a jamais deux fois la même lettre ; en Difficile, c’est possible. Dans tes essais, les lettres doubles sont toujours permises : un exemplaire en trop compte en rouge.</p><p>Après le mot du jour, « Partie suivante » enchaîne autant de parties que tu veux, avec un nouveau mot à chaque fois.</p><p>Une lettre mise en rouge passe en rouge partout dans la grille, y compris dans les mots que tu tapes ensuite. Retouche-la pour l’enlever partout.</p><p>La gomme efface toutes tes couleurs d’un coup. Retouche-la aussitôt pour les remettre.</p><p>FR et EN choisissent la langue des mots. Les mots français s’écrivent sans accents (é = e, ç = c).</p><p><a href="licences.txt" style="color:inherit">Sources des mots et licences</a></p>`}};
+help:`<h2>Règles</h2><p>Trouve le mot de cinq lettres en huit essais. Après chaque essai, trois compteurs s’affichent :</p><div class="ex"><span style="background:var(--g)">2</span><span style="background:var(--y);color:#1d1803">1</span><span style="background:var(--r)">2</span></div><p>Vert : bien placées. Jaune : présentes mais mal placées. Rouge : absentes. Le jeu ne dit pas lesquelles.</p><p>Touche une lettre jouée pour noter ta déduction : rouge, jaune, vert, bleu, puis rien. Le bleu sert aux lettres possibles, quand tu hésites encore. Le clavier reprend la couleur ; si une lettre en a plusieurs, l’ordre est vert, jaune, rouge, puis bleu.</p><p>En Standard, le mot secret n’a jamais deux fois la même lettre ; en Difficile, c’est possible. Dans tes essais, les lettres doubles sont toujours permises : un exemplaire en trop compte en rouge.</p><p>Après le mot du jour, « Partie suivante » enchaîne autant de parties que tu veux, avec un nouveau mot à chaque fois.</p><p>Une couleur vaut pour la lettre dans toute la grille : rouge, jaune ou bleu partout. Une lettre en vert l’est seulement à sa place, et passe en jaune ailleurs. Les mots que tu tapes ensuite reprennent ces couleurs.</p><p>La gomme efface toutes tes couleurs d’un coup. Retouche-la aussitôt pour les remettre.</p><p>FR et EN choisissent la langue des mots. Les mots français s’écrivent sans accents (é = e, ç = c).</p><p><a href="licences.txt" style="color:inherit">Sources des mots et licences</a></p>`}};
 const KB={en:['qwertyuiop','asdfghjkl','zxcvbnm'],fr:['azertyuiop','qsdfghjklm','wxcvbn']};
 const DEL='<svg viewBox="0 0 24 24"><path d="M9 5h12v14H9l-7-7zM12.500 9.500l5 5M17.500 9.500l-5 5"/></svg>',ERA='<svg viewBox="0 0 24 24"><path d="M8 20l-5-5L14 4l7 7-9 9zM8.500 9.500l7 7M12 20h9"/></svg>',BULB='<svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 11c.5.5.5 1 .5 1.500h6c0-.5 0-1 .5-1.500A6 6 0 0 0 12 3z"/></svg>',OK='<svg viewBox="0 0 24 24"><path d="M5 12.500l5 5L19 7"/></svg>';
 let S={lang:'fr',mode:'day',games:{},stats:{}};
@@ -110,21 +110,20 @@ function score(q,w){const m=Array(5).fill('r'),left={};
   for(let i=0;i<5;i++)q[i]===w[i]?m[i]='g':left[w[i]]=(left[w[i]]||0)+1;
   for(let i=0;i<5;i++)if(m[i]!=='g'&&left[q[i]]>0){m[i]='y';left[q[i]]--}
   return m}
-// Rouge = lettre absente : il vaut pour toute la grille.
-const reds=g=>{const o=new Set;g.rows.forEach((w,r)=>[...w].forEach((c,i)=>{if(g.marks[r]&&g.marks[r][i]==='r')o.add(c)}));return o};
-function paint(g,r,i){const c=g.rows[r][i],was=g.marks[r][i],now=NEXT[was];g.marks[r][i]=now;
-  g.rows.forEach((w,R)=>[...w].forEach((x,I)=>{if(x!==c||(R===r&&I===i))return;const m=g.marks[R][I];
-    if(now==='r'&&(m===''||m==='b'))g.marks[R][I]='r';else if(was==='r'&&m==='r')g.marks[R][I]=''}))}
+// Rouge = absente partout ; jaune = présente : la couleur vaut pour toute la grille.
+const pre=(g,c,i)=>{let k='',v='';g.rows.forEach((w,R)=>[...w].forEach((x,I)=>{if(x!==c||!g.marks[R])return;const m=g.marks[R][I];if(m==='g'){if(I===i)k='g';else v=v||'y'}else if(m)v=m}));return k||v};
+function paint(g,r,i){const c=g.rows[r][i],now=NEXT[g.marks[r][i]];g.marks[r][i]=now;
+  g.rows.forEach((w,R)=>[...w].forEach((x,I)=>{if(x===c&&!(R===r&&I===i)&&g.marks[R][I]!=='g')g.marks[R][I]=now==='g'?'y':now}))}
 const NEXT={'':'r',r:'y',y:'g',g:'b',b:''},RANK={'':0,b:1,r:2,y:3,g:4};
 let note='',timer,undo=null;
 function say(s){note=s;clearTimeout(timer);timer=setTimeout(()=>{note='';draw()},2200);draw()}
 function draw(){
-  const g=game(),t=T.fr,rs=reds(g);
+  const g=game(),t=T.fr;
   $('lang').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===S.lang));$('day').textContent=t.day;$('free').textContent=S.mode==='free'&&g.rows.length?t.again:t.free;
   $('day').setAttribute('aria-pressed',S.mode==='day');$('free').setAttribute('aria-pressed',S.mode==='free');$('lv').textContent=S.lvl==='hard'?'Difficile, doubles possibles':'Standard, sans double';
   let h='';
   for(let r=0;r<8;r++){const done=r<g.rows.length,cur=r===g.rows.length&&!g.end,m=done?score(g.rows[r],g.w):[];h+='<div class="row">';
-    for(let i=0;i<5;i++){const c=done?g.rows[r][i]:cur?g.cur[i]:'';h+=`<button data-r="${r}" data-i="${i}" class="${done?g.marks[r][i]:cur?(rs.has(g.cur[i])?'r ':'')+(i===g.pos?'cur':''):''}" ${done||cur?'':'disabled'} aria-label="${c||'-'}">${c.toUpperCase()}</button>`}
+    for(let i=0;i<5;i++){const c=done?g.rows[r][i]:cur?g.cur[i]:'';h+=`<button data-r="${r}" data-i="${i}" class="${done?g.marks[r][i]:cur?(g.cur[i]?pre(g,g.cur[i],i)+' ':'')+(i===g.pos?'cur':''):''}" ${done||cur?'':'disabled'} aria-label="${c||'-'}">${c.toUpperCase()}</button>`}
     h+='<i></i>'+['g','y','r'].map(c=>`<b class="n ${c} ${done?'on':''}">${done?m.filter(x=>x===c).length:''}</b>`).join('')+'</div>'}
   $('grid').innerHTML=h;
   const col={};g.rows.forEach((w,r)=>[...w].forEach((c,i)=>{const m=g.marks[r][i];if(!(c in col)||RANK[m]>RANK[col[c]])col[c]=m}));
@@ -149,7 +148,7 @@ function key(k){const g=game(),t=T.fr;if(g.end){if(k==='next'||k==='ok')next();r
   else if(k==='hint'){if(g.hint===null)g.hint=Math.floor(Math.random()*5)}
   else if(k==='ok'){const w=g.cur.join('');
     if(w.length<5)return say(t.short);if(!L[S.lang].ok.has(w))return say(t.bad(w,S.lang,L[S.lang==='fr'?'en':'fr'].ok.has(w)));if(g.rows.includes(w))return say(t.dup);
-    g.marks.push([...w].map(c=>reds(g).has(c)?'r':''));g.rows.push(w);g.cur=['','','','',''];g.pos=0;
+    g.marks.push([...w].map((c,i)=>pre(g,c,i)));g.rows.push(w);g.cur=['','','','',''];g.pos=0;
     if(w===g.w)finish(g,1);else if(g.rows.length===8)finish(g,2)}
   note='';save();draw()}
 $('kb').onclick=e=>{const b=e.target.closest('[data-k]');if(b&&!b.disabled)key(b.dataset.k)};
